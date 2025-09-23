@@ -186,12 +186,26 @@ services:
       net: {}
     labels:
       traefik.enable: 'true'
-      # Main admin interface with Authelia auth
+      # Main admin interface - choose ONE auth method below:
+      
+      # OPTION 1: Proxy Auth (uncomment to use Traefik + Authelia middleware)
+      # traefik.http.routers.dcc-admin.rule: 'Host(`admin.dcc.local`)'
+      # traefik.http.routers.dcc-admin.middlewares: 'authelia@docker'
+      
+      # OPTION 2: HTTP Auth (frontend calls Authelia directly)
       traefik.http.routers.dcc-admin.rule: 'Host(`admin.dcc.local`)'
       traefik.http.routers.dcc-admin.entrypoints: 'https'
       traefik.http.routers.dcc-admin.tls: 'true'
       traefik.http.routers.dcc-admin.tls.options: 'default'
-      traefik.http.routers.dcc-admin.middlewares: 'authelia@docker'
+      
+      # Proxy /authelia/api/* to Authelia service for HTTP auth
+      traefik.http.routers.dcc-admin-authelia.rule: 'Host(`admin.dcc.local`) && PathPrefix(`/authelia/api`)'
+      traefik.http.routers.dcc-admin-authelia.entrypoints: 'https'
+      traefik.http.routers.dcc-admin-authelia.tls: 'true'
+      traefik.http.routers.dcc-admin-authelia.tls.options: 'default'
+      traefik.http.routers.dcc-admin-authelia.service: 'authelia'
+      traefik.http.middlewares.authelia-stripprefix.stripprefix.prefixes: '/authelia'
+      traefik.http.routers.dcc-admin-authelia.middlewares: 'authelia-stripprefix'
       traefik.http.services.dcc-admin.loadbalancer.server.port: '80'
     depends_on:
       - dcc-app

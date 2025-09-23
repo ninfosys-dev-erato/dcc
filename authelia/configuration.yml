@@ -40,7 +40,14 @@ access_control:
         - "^/auth/api.*$"
       policy: "bypass"
 
-    # Admin panel requires authentication
+    # Authelia API endpoints for HTTP auth (used by admin frontend)
+    - domain: "admin.dcc.local"
+      resources:
+        - "^/authelia/api.*$"
+      policy: "bypass"
+
+    # Admin panel can use either proxy auth OR HTTP auth
+    # Remove proxy auth middleware from docker-compose to use HTTP auth only
     - domain: "admin.dcc.local"
       policy: "one_factor"
 

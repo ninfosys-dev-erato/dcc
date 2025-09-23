@@ -1,7 +1,7 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { authService, User, LoginCredentials } from '../lib/auth';
 
-interface UseAuthReturn {
+export interface UseAuthReturn {
   user: User | null;
   loading: boolean;
   error: string | null;
@@ -94,27 +94,3 @@ export function useAuth(): UseAuthReturn {
   };
 }
 
-// Context-based auth hook for complex applications
-import React, { createContext, useContext } from 'react';
-
-interface AuthContextType extends UseAuthReturn {}
-
-const AuthContext = createContext<AuthContextType | null>(null);
-
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const auth = useAuth();
-
-  return (
-    <AuthContext.Provider value={auth}>
-      {children}
-    </AuthContext.Provider>
-  );
-}
-
-export function useAuthContext(): AuthContextType {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuthContext must be used within an AuthProvider');
-  }
-  return context;
-}

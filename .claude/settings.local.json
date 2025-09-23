@@ -11,7 +11,11 @@
       "Bash(curl:*)",
       "Bash(docker exec:*)",
       "Bash(docker ps:*)",
-      "Bash(docker logs:*)"
+      "Bash(docker logs:*)",
+      "Bash(npx tsc:*)",
+      "Bash(sed:*)",
+      "Bash(mv:*)",
+      "Bash(sudo sed:*)"
     ],
     "deny": [],
     "ask": [],

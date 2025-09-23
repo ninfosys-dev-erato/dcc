@@ -1,14 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
-  Button,
   OverflowMenu,
   OverflowMenuItem,
   Modal,
-  ModalHeader,
   ModalBody,
-  ModalFooter,
 } from '@carbon/react';
-import { UserAvatar, Logout } from '@carbon/icons-react';
+import { UserAvatar } from '@carbon/icons-react';
 import { useAuth } from '../hooks/useAuth';
 
 export function UserMenu() {

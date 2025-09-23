@@ -8,7 +8,7 @@ interface AuthGuardProps {
 }
 
 export function AuthGuard({ children }: AuthGuardProps) {
-  const { user, login, logout, loading, error, checkAuth } = useAuth();
+  const { user, login, loading, error, checkAuth } = useAuth();
   const [initializing, setInitializing] = useState(true);
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
       <LoginForm
         onLogin={login}
         loading={loading}
-        error={error}
+        error={error || undefined}
       />
     );
   }

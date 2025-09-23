@@ -2,8 +2,16 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
-import { AuthProvider } from './hooks/useAuth'
+// Auth imports - switch based on configuration
+import { AUTH_METHOD } from './config/auth'
+
+// Custom auth
+import { AuthProvider } from './context/AuthContext'
 import { AuthGuard } from './components/AuthGuard'
+
+// Authelia HTTP auth
+import { AutheliaAuthProvider } from './context/AutheliaAuthContext'
+import { AutheliaAuthGuard } from './components/AutheliaAuthGuard'
 import './index.css'
 
 // Import the generated route tree
@@ -34,14 +42,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
+// Choose auth components based on configuration
+const AuthProviderComponent = AUTH_METHOD === 'authelia-http' ? AutheliaAuthProvider : AuthProvider;
+const AuthGuardComponent = AUTH_METHOD === 'authelia-http' ? AutheliaAuthGuard : AuthGuard;
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <AuthGuard>
+      <AuthProviderComponent>
+        <AuthGuardComponent>
           <RouterProvider router={router} />
-        </AuthGuard>
-      </AuthProvider>
+        </AuthGuardComponent>
+      </AuthProviderComponent>
     </QueryClientProvider>
   </React.StrictMode>,
 )
