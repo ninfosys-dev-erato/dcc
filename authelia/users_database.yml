@@ -1,0 +1,14 @@
+###############################################################
+#                         Users Database                      #
+###############################################################
+
+users:
+  admin:
+    disabled: false
+    displayname: 'Admin User'
+    # Password: admin123
+    password: '$argon2id$v=19$m=65536,t=3,p=4$BZQMqfyDFYskzIj1ZFO6tw$r4vjxabr27DmRuOghPxNZt7UGael0898yPE9sUlO2b0'
+    email: 'admin@dcc.local.dev'
+    groups:
+      - 'admins'
+      - 'dev'

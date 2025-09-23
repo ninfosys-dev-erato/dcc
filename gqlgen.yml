@@ -1,0 +1,40 @@
+schema:
+  - graph/schema/*.graphqls
+
+exec:
+  package: generated
+  layout: single-file
+  filename: graph/generated/generated.go
+
+model:
+  filename: internal/dto/dto.go
+  package: dto
+
+resolver:
+  package: graph
+  layout: follow-schema
+  dir: graph/resolver
+  filename_template: "{name}.resolvers.go"
+
+call_argument_directives_with_null: true
+autobind:
+#  - "graph-demo/graph/model"
+
+models:
+  ID:
+    model:
+      - github.com/99designs/gqlgen/graphql.ID
+      - github.com/99designs/gqlgen/graphql.Int
+      - github.com/99designs/gqlgen/graphql.Int64
+      - github.com/99designs/gqlgen/graphql.Int32
+
+  UUID:
+    model:
+      - github.com/99designs/gqlgen/graphql.UUID
+  Int:
+    model:
+      - github.com/99designs/gqlgen/graphql.Int32
+  Int64:
+    model:
+      - github.com/99designs/gqlgen/graphql.Int
+      - github.com/99designs/gqlgen/graphql.Int64

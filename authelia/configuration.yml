@@ -1,0 +1,78 @@
+###############################################################
+#                   Authelia configuration                    #
+###############################################################
+
+server:
+  address: "tcp://:9091"
+  # Disable default UI since we're using custom Carbon UI
+  disable_healthcheck: false
+  
+log:
+  level: "info"
+
+theme: "light"
+
+totp:
+  issuer: "dcc.local"
+
+identity_validation:
+  reset_password:
+    jwt_secret: "a_very_important_secret_change_me_in_production"
+
+authentication_backend:
+  file:
+    path: "/config/users_database.yml"
+
+access_control:
+  default_policy: "deny"
+  rules:
+    # Public access (no auth required)
+    - domain: "dcc.local"
+      policy: "bypass"
+
+    # API endpoints require authentication
+    - domain: "api.dcc.local"
+      policy: "one_factor"
+
+    # Admin panel auth endpoints bypass (custom auth)
+    - domain: "admin.dcc.local"
+      resources:
+        - "^/auth/api.*$"
+      policy: "bypass"
+
+    # Admin panel requires authentication
+    - domain: "admin.dcc.local"
+      policy: "one_factor"
+
+    # Auth service itself needs bypass
+    - domain: "auth.dcc.local"
+      policy: "bypass"
+
+    # Two factor auth for secure admin areas  
+    - domain: "traefik.dcc.local"
+      policy: "one_factor"
+      subject: "group:admins"
+
+session:
+  secret: "insecure_session_secret_change_me_in_production"
+  cookies:
+    - name: "authelia_session"
+      domain: "dcc.local"
+      authelia_url: "https://auth.dcc.local"
+
+regulation:
+  max_retries: 3
+  find_time: "2 minutes"
+  ban_time: "5 minutes"
+
+storage:
+  encryption_key: "you_must_generate_a_random_string_of_more_than_twenty_chars_and_configure_this"
+  local:
+    path: "/data/db.sqlite3"
+
+ntp:
+  disable_startup_check: true
+
+notifier:
+  filesystem:
+    filename: "/config/notification.txt"

@@ -1,0 +1,72 @@
+type Notice {
+  id: ID!
+  title: String!
+  content: String!
+  category: NoticeCategory!
+  priority: NoticePriority!
+  isActive: Boolean!
+  publishedAt: String!
+  createdAt: String!
+  updatedAt: String!
+  publishedBy: String!
+  attachments: [String!]
+}
+
+enum NoticeCategory {
+  GENERAL
+  URGENT
+  PUBLIC_NOTICE
+  TENDER
+  RECRUITMENT
+  EVENT
+  POLICY
+  SERVICE_UPDATE
+}
+
+enum NoticePriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+input NewNotice {
+  title: String!
+  content: String!
+  category: NoticeCategory!
+  priority: NoticePriority!
+  publishedBy: String!
+  attachments: [String!]
+}
+
+input UpdateNotice {
+  id: ID!
+  title: String
+  content: String
+  category: NoticeCategory
+  priority: NoticePriority
+  isActive: Boolean
+  attachments: [String!]
+}
+
+input NoticeFilter {
+  category: NoticeCategory
+  priority: NoticePriority
+  isActive: Boolean
+  publishedBy: String
+}
+
+extend type Mutation {
+  createNotice(input: NewNotice!): Notice!
+  updateNotice(input: UpdateNotice!): Notice!
+  deleteNotice(id: ID!): Boolean!
+  toggleNoticeStatus(id: ID!): Notice!
+}
+
+extend type Query {
+  notices(filter: NoticeFilter, limit: Int, offset: Int): [Notice!]!
+  notice(id: ID!): Notice
+  activeNotices: [Notice!]!
+  noticesByCategory(category: NoticeCategory!): [Notice!]!
+  urgentNotices: [Notice!]!
+}

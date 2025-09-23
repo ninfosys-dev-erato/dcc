@@ -1,0 +1,32 @@
+@import '@carbon/styles/css/styles.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Override some Carbon defaults for e-governance theme */
+.cds--content {
+  background: #f4f4f4;
+}
+
+.notice-card {
+  margin-bottom: 1rem;
+  background: white;
+  border-left: 4px solid;
+}
+
+.notice-urgent {
+  border-left-color: #da1e28;
+}
+
+.notice-high {
+  border-left-color: #ff832b;
+}
+
+.notice-medium {
+  border-left-color: #f1c21b;
+}
+
+.notice-low {
+  border-left-color: #24a148;
+}

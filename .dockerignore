@@ -1,0 +1,54 @@
+# Git
+.git
+.gitignore
+
+# Documentation
+README.md
+*.md
+
+# Environment files
+.env
+.env.*
+
+# Development files
+.air.toml
+tmp/
+
+# Web frontend (built separately)
+web/
+!web/dist
+
+# Build artifacts
+bin/
+dist/
+
+# Dependencies
+node_modules/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker files
+docker-compose*.yml
+Dockerfile*
+
+# Configuration directories
+traefik/
+authelia/
+
+# Scripts
+scripts/
+
+# Testing
+coverage.out
+*.test
+
+# Logs
+*.log

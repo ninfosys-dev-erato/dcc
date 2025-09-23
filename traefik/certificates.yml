@@ -1,0 +1,16 @@
+# TLS Configuration for local development
+tls:
+  options:
+    default:
+      minVersion: "VersionTLS12"
+      maxVersion: "VersionTLS13"
+
+  certificates:
+    - certFile: /etc/traefik/certs/dcc.local.crt
+      keyFile: /etc/traefik/certs/dcc.local.key
+
+  stores:
+    default:
+      defaultCertificate:
+        certFile: /etc/traefik/certs/dcc.local.crt
+        keyFile: /etc/traefik/certs/dcc.local.key

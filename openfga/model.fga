@@ -1,0 +1,42 @@
+model
+  schema 1.1
+
+type user
+
+type organization
+  relations
+    define member: [user]
+    define admin: [user]
+    define can_view: member or admin
+    define can_edit: admin
+    define can_delete: admin
+
+type project
+  relations
+    define organization: [organization]
+    define owner: [user]
+    define editor: [user]
+    define viewer: [user]
+    define can_view: viewer or editor or owner or can_edit or organization->can_view
+    define can_edit: editor or owner or organization->can_edit
+    define can_delete: owner or organization->can_delete
+    define can_manage: owner or organization->admin
+
+type notice
+  relations
+    define project: [project]
+    define author: [user]
+    define assignee: [user]
+    define can_view: author or assignee or project->can_view
+    define can_edit: author or project->can_edit
+    define can_delete: author or project->can_delete
+    define can_assign: project->can_edit
+    define can_complete: assignee or project->can_edit
+
+type comment
+  relations
+    define notice: [notice]
+    define author: [user]
+    define can_view: author or notice->can_view
+    define can_edit: author or notice->can_edit
+    define can_delete: author or notice->can_delete
