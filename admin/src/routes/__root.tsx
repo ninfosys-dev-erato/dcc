@@ -9,6 +9,11 @@ import {
   Theme
 } from '@carbon/react'
 import { Notification } from '@carbon/icons-react'
+import { AUTH_METHOD } from '../config/auth'
+import { UserMenu } from '../components/UserMenu'
+import { AutheliaUserMenu } from '../components/AutheliaUserMenu'
+
+const UserMenuComponent = AUTH_METHOD === 'authelia-http' ? AutheliaUserMenu : UserMenu;
 
 export const Route = createRootRoute({
   component: () => (
@@ -21,6 +26,7 @@ export const Route = createRootRoute({
           <HeaderGlobalAction aria-label="Notifications" tooltipAlignment="end">
             <Notification size={20} />
           </HeaderGlobalAction>
+          <UserMenuComponent />
         </HeaderGlobalBar>
       </Header>
       <Content>

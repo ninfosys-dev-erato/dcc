@@ -92,15 +92,27 @@ class AutheliaService {
         credentials: 'include',
       });
 
+      console.log('Verify response status:', response.status);
+
       if (!response.ok) {
         if (response.status === 401 || response.status === 403) {
+          console.log('Not authenticated - need to login');
           return null; // Not authenticated
         }
+        const errorText = await response.text();
+        console.error('Verify failed:', response.status, errorText);
         throw new Error(`Verify failed with status ${response.status}`);
       }
 
-      const result: AutheliaVerifyResponse = await response.json();
-      return result.data || null;
+      const result = await response.json();
+      console.log('Verify response data:', result);
+      
+      // Authelia verify endpoint returns user data directly, not in a "data" wrapper
+      if (result && result.username) {
+        return result as AutheliaUser;
+      }
+      
+      return null;
     } catch (error) {
       console.warn('Session verification failed:', error);
       return null;
@@ -117,15 +129,27 @@ class AutheliaService {
         credentials: 'include',
       });
 
+      console.log('User info response status:', response.status);
+
       if (!response.ok) {
         if (response.status === 401 || response.status === 403) {
+          console.log('Not authenticated for user info');
           return null;
         }
+        const errorText = await response.text();
+        console.error('Get user info failed:', response.status, errorText);
         throw new Error(`Get user info failed with status ${response.status}`);
       }
 
-      const result: AutheliaUser = await response.json();
-      return result;
+      const result = await response.json();
+      console.log('User info response data:', result);
+      
+      // Authelia /user endpoint returns user data directly
+      if (result && result.username) {
+        return result as AutheliaUser;
+      }
+      
+      return null;
     } catch (error) {
       console.warn('Get user info failed:', error);
       return null;

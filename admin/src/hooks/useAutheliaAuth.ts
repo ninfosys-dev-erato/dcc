@@ -25,20 +25,33 @@ export function useAutheliaAuth(): UseAutheliaAuthReturn {
     clearError();
 
     try {
+      console.log('Attempting login for user:', username);
       const response = await autheliaAuthService.login(username, password);
+      console.log('Login response:', response);
       
       if (response.status === 'OK') {
-        // Login successful, now get user info
-        const userInfo = await autheliaAuthService.getUserInfo();
+        console.log('Login successful, getting user info...');
+        
+        // Try verify first, then getUserInfo as fallback
+        let userInfo = await autheliaAuthService.verifySession();
+        if (!userInfo) {
+          console.log('Verify failed, trying getUserInfo...');
+          userInfo = await autheliaAuthService.getUserInfo();
+        }
+        
         if (userInfo) {
+          console.log('User info retrieved:', userInfo);
           setUser(userInfo);
         } else {
+          console.error('Failed to get user information after successful login');
           throw new Error('Failed to get user information after login');
         }
       } else {
-        throw new Error('Login failed');
+        console.error('Login failed with status:', response.status);
+        throw new Error(`Login failed: ${response.status}`);
       }
     } catch (err) {
+      console.error('Login error:', err);
       const errorMessage = err instanceof Error ? err.message : 'Login failed';
       setError(errorMessage);
       throw err;
