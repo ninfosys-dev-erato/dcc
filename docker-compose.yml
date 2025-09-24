@@ -154,10 +154,11 @@ services:
     environment:
       TZ: 'UTC'
       LLDAP_BASE_DN: ${LLDAP_BASE_DN:-dc=dcc,dc=local}
-      LLDAP_ADMIN_PASSWORD: ${LLDAP_ADMIN_PASSWORD:-changeme_admin_password}
+      LLDAP_ADMIN_PASSWORD: ${LLDAP_ADMIN_PASSWORD:-admin123}
       AUTHELIA_JWT_SECRET: ${AUTHELIA_JWT_SECRET:-a_very_important_secret_change_me_in_production}
       AUTHELIA_SESSION_SECRET: ${AUTHELIA_SESSION_SECRET:-insecure_session_secret_change_me_in_production}
       AUTHELIA_STORAGE_ENCRYPTION_KEY: ${AUTHELIA_STORAGE_ENCRYPTION_KEY:-you_must_generate_a_random_string_of_more_than_twenty_chars_and_configure_this}
+      AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD: ${LLDAP_ADMIN_PASSWORD:-admin123}
     depends_on:
       - yugabyte-tserver
       - lldap
