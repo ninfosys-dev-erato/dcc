@@ -15,7 +15,9 @@
       "Bash(npx tsc:*)",
       "Bash(sed:*)",
       "Bash(mv:*)",
-      "Bash(sudo sed:*)"
+      "Bash(sudo sed:*)",
+      "Bash(sudo cp:*)",
+      "Bash(docker volume rm:*)"
     ],
     "deny": [],
     "ask": [],
