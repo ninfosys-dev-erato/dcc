@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Loading } from '@carbon/react';
 import { AutheliaLoginForm } from './AutheliaLoginForm';
-import { useAutheliaAuth } from '../hooks/useAutheliaAuth';
+import { useAutheliaAuthContext } from '../context/AutheliaAuthContext';
 
 interface AutheliaAuthGuardProps {
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 export function AutheliaAuthGuard({ children }: AutheliaAuthGuardProps) {
-  const { user, login, loading, error, checkAuth } = useAutheliaAuth();
+  const { user, login, loading, error, checkAuth } = useAutheliaAuthContext();
   const [initializing, setInitializing] = useState(true);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export function AutheliaAuthGuard({ children }: AutheliaAuthGuardProps) {
     initAuth();
   }, [checkAuth]);
 
-  if (initializing || loading) {
+  if (initializing) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loading description="Loading..." />
@@ -43,9 +43,5 @@ export function AutheliaAuthGuard({ children }: AutheliaAuthGuardProps) {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {children}
-    </div>
-  );
+  return <>{children}</>;
 }

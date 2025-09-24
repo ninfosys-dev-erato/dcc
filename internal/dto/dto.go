@@ -9,8 +9,54 @@ import (
 	"strconv"
 )
 
+type AuthSession struct {
+	SessionID   string  `json:"sessionId"`
+	User        *User   `json:"user"`
+	ExpiresAt   string  `json:"expiresAt"`
+	IsValid     bool    `json:"isValid"`
+	LoginMethod string  `json:"loginMethod"`
+	IPAddress   *string `json:"ipAddress,omitempty"`
+	UserAgent   *string `json:"userAgent,omitempty"`
+}
+
+type CreateUserInput struct {
+	Username     string   `json:"username"`
+	Email        string   `json:"email"`
+	FirstName    string   `json:"firstName"`
+	LastName     string   `json:"lastName"`
+	Password     string   `json:"password"`
+	Groups       []string `json:"groups,omitempty"`
+	Department   *string  `json:"department,omitempty"`
+	JobTitle     *string  `json:"jobTitle,omitempty"`
+	PhoneNumber  *string  `json:"phoneNumber,omitempty"`
+	MobileNumber *string  `json:"mobileNumber,omitempty"`
+	Manager      *string  `json:"manager,omitempty"`
+	Location     *string  `json:"location,omitempty"`
+	EmployeeID   *string  `json:"employeeId,omitempty"`
+	CostCenter   *string  `json:"costCenter,omitempty"`
+}
+
 type Health struct {
 	Status string `json:"status"`
+}
+
+type LoginInput struct {
+	Username   string `json:"username"`
+	Password   string `json:"password"`
+	RememberMe *bool  `json:"rememberMe,omitempty"`
+}
+
+type LoginResult struct {
+	Success     bool         `json:"success"`
+	User        *User        `json:"user,omitempty"`
+	Session     *AuthSession `json:"session,omitempty"`
+	Message     string       `json:"message"`
+	RequiresMfa bool         `json:"requiresMFA"`
+}
+
+type LogoutResult struct {
+	Success bool   `json:"success"`
+	Message string `json:"message"`
 }
 
 type Mutation struct {
@@ -46,6 +92,12 @@ type NoticeFilter struct {
 	PublishedBy *string         `json:"publishedBy,omitempty"`
 }
 
+type Permission struct {
+	Resource string `json:"resource"`
+	Action   string `json:"action"`
+	Granted  bool   `json:"granted"`
+}
+
 type Query struct {
 }
 
@@ -57,6 +109,57 @@ type UpdateNotice struct {
 	Priority    *NoticePriority `json:"priority,omitempty"`
 	IsActive    *bool           `json:"isActive,omitempty"`
 	Attachments []string        `json:"attachments,omitempty"`
+}
+
+type UpdateUserInput struct {
+	FirstName    *string `json:"firstName,omitempty"`
+	LastName     *string `json:"lastName,omitempty"`
+	Email        *string `json:"email,omitempty"`
+	PhoneNumber  *string `json:"phoneNumber,omitempty"`
+	MobileNumber *string `json:"mobileNumber,omitempty"`
+	Department   *string `json:"department,omitempty"`
+	JobTitle     *string `json:"jobTitle,omitempty"`
+	Manager      *string `json:"manager,omitempty"`
+	Location     *string `json:"location,omitempty"`
+	EmployeeID   *string `json:"employeeId,omitempty"`
+	CostCenter   *string `json:"costCenter,omitempty"`
+}
+
+type User struct {
+	ID          string          `json:"id"`
+	Username    string          `json:"username"`
+	Email       string          `json:"email"`
+	FirstName   string          `json:"firstName"`
+	LastName    string          `json:"lastName"`
+	DisplayName string          `json:"displayName"`
+	Groups      []string        `json:"groups"`
+	IsAdmin     bool            `json:"isAdmin"`
+	IsActive    bool            `json:"isActive"`
+	LastLoginAt *string         `json:"lastLoginAt,omitempty"`
+	CreatedAt   string          `json:"createdAt"`
+	UpdatedAt   string          `json:"updatedAt"`
+	Attributes  *UserAttributes `json:"attributes,omitempty"`
+	Permissions []*Permission   `json:"permissions"`
+}
+
+type UserAttributes struct {
+	Department   *string `json:"department,omitempty"`
+	JobTitle     *string `json:"jobTitle,omitempty"`
+	PhoneNumber  *string `json:"phoneNumber,omitempty"`
+	MobileNumber *string `json:"mobileNumber,omitempty"`
+	Manager      *string `json:"manager,omitempty"`
+	Location     *string `json:"location,omitempty"`
+	EmployeeID   *string `json:"employeeId,omitempty"`
+	CostCenter   *string `json:"costCenter,omitempty"`
+}
+
+type UserFilter struct {
+	Username   *string `json:"username,omitempty"`
+	Email      *string `json:"email,omitempty"`
+	Group      *string `json:"group,omitempty"`
+	IsActive   *bool   `json:"isActive,omitempty"`
+	Department *string `json:"department,omitempty"`
+	Search     *string `json:"search,omitempty"`
 }
 
 type NoticeCategory string

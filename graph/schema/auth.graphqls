@@ -1,0 +1,141 @@
+type User {
+  id: ID!
+  username: String!
+  email: String!
+  firstName: String!
+  lastName: String!
+  displayName: String!
+  groups: [String!]!
+  isAdmin: Boolean!
+  isActive: Boolean!
+  lastLoginAt: String
+  createdAt: String!
+  updatedAt: String!
+  attributes: UserAttributes
+  permissions: [Permission!]!
+}
+
+type UserAttributes {
+  department: String
+  jobTitle: String
+  phoneNumber: String
+  mobileNumber: String
+  manager: String
+  location: String
+  employeeId: String
+  costCenter: String
+}
+
+type Permission {
+  resource: String!
+  action: String!
+  granted: Boolean!
+}
+
+type AuthSession {
+  sessionId: String!
+  user: User!
+  expiresAt: String!
+  isValid: Boolean!
+  loginMethod: String!
+  ipAddress: String
+  userAgent: String
+}
+
+type LoginResult {
+  success: Boolean!
+  user: User
+  session: AuthSession
+  message: String!
+  requiresMFA: Boolean!
+}
+
+type LogoutResult {
+  success: Boolean!
+  message: String!
+}
+
+input LoginInput {
+  username: String!
+  password: String!
+  rememberMe: Boolean
+}
+
+input UpdateUserInput {
+  firstName: String
+  lastName: String
+  email: String
+  phoneNumber: String
+  mobileNumber: String
+  department: String
+  jobTitle: String
+  manager: String
+  location: String
+  employeeId: String
+  costCenter: String
+}
+
+input UserFilter {
+  username: String
+  email: String
+  group: String
+  isActive: Boolean
+  department: String
+  search: String
+}
+
+extend type Query {
+  # Current user operations
+  me: User
+  mySession: AuthSession
+  validateSession: AuthSession
+  
+  # User management (admin only)
+  users(filter: UserFilter, limit: Int, offset: Int): [User!]!
+  user(id: ID!): User
+  userByUsername(username: String!): User
+  userPermissions(userId: ID!): [Permission!]!
+  
+  # Group and permission management
+  allGroups: [String!]!
+  groupMembers(group: String!): [User!]!
+}
+
+extend type Mutation {
+  # Authentication
+  login(input: LoginInput!): LoginResult!
+  logout: LogoutResult!
+  refreshSession: AuthSession
+  
+  # User profile management
+  updateMyProfile(input: UpdateUserInput!): User!
+  changePassword(currentPassword: String!, newPassword: String!): Boolean!
+  
+  # Admin user management
+  createUser(input: CreateUserInput!): User!
+  updateUser(id: ID!, input: UpdateUserInput!): User!
+  deactivateUser(id: ID!): Boolean!
+  activateUser(id: ID!): Boolean!
+  resetUserPassword(id: ID!, newPassword: String!): Boolean!
+  
+  # Group management
+  addUserToGroup(userId: ID!, group: String!): Boolean!
+  removeUserFromGroup(userId: ID!, group: String!): Boolean!
+}
+
+input CreateUserInput {
+  username: String!
+  email: String!
+  firstName: String!
+  lastName: String!
+  password: String!
+  groups: [String!]
+  department: String
+  jobTitle: String
+  phoneNumber: String
+  mobileNumber: String
+  manager: String
+  location: String
+  employeeId: String
+  costCenter: String
+}

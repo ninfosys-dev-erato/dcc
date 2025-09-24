@@ -2,11 +2,15 @@ package main
 
 import (
 	"context"
+	"crypto/tls"
+	"errors"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -30,8 +34,8 @@ import (
 	"github.com/99designs/gqlgen/graphql/handler/transport"
 	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/joho/godotenv"
-	"github.com/vektah/gqlparser/v2/ast"
 	_ "github.com/lib/pq"
+	"github.com/vektah/gqlparser/v2/ast"
 )
 
 func main() {
@@ -67,6 +71,8 @@ func main() {
 type Application struct {
 	NoticeHandler notice.Handler
 	AuthHandler   *httpHandlers.AuthHandler
+	AuthService   *auth.Service
+	SessionConfig config.SessionConfig
 }
 
 func initializeApplication(cfg *config.Config, log *logger.Logger) (*Application, func(), error) {
@@ -78,12 +84,40 @@ func initializeApplication(cfg *config.Config, log *logger.Logger) (*Application
 	}
 
 	// Initialize auth service
-	autheliaURL := os.Getenv("AUTHELIA_URL")
-	if autheliaURL == "" {
-		autheliaURL = "http://authelia:9091"
+	authServiceConfig := &auth.ServiceConfig{
+		SessionTimeout:        cfg.Auth.Session.Timeout,
+		RememberMeTimeout:     cfg.Auth.Session.RememberMeTimeout,
+		SessionCookieName:     cfg.Auth.Session.CookieName,
+		SessionCookieDomain:   cfg.Auth.Session.Domain,
+		SessionCookieSecure:   cfg.Auth.Session.Secure,
+		SessionCookieHTTPOnly: cfg.Auth.Session.HTTPOnly,
+		AutheliaURL:           cfg.Auth.AutheliaURL,
+		AdminGroups:           cfg.Auth.AdminGroups,
 	}
-	authService := auth.NewService(autheliaURL)
-	authHandler := httpHandlers.NewAuthHandler(authService, log)
+
+	if cfg.Auth.LDAP.Enabled {
+		ldapConfig := &auth.LDAPConfig{
+			URL:               cfg.Auth.LDAP.URL,
+			BaseDN:            cfg.Auth.LDAP.BaseDN,
+			UserSearchBase:    cfg.Auth.LDAP.UserSearchBase,
+			GroupSearchBase:   cfg.Auth.LDAP.GroupSearchBase,
+			BindDN:            cfg.Auth.LDAP.BindDN,
+			BindPassword:      cfg.Auth.LDAP.BindPassword,
+			UserFilter:        cfg.Auth.LDAP.UserFilter,
+			GroupFilter:       cfg.Auth.LDAP.GroupFilter,
+			ConnectionTimeout: cfg.Auth.LDAP.ConnectionTimeout,
+			RequestTimeout:    cfg.Auth.LDAP.RequestTimeout,
+		}
+
+		if cfg.Auth.LDAP.UseTLS {
+			ldapConfig.TLSConfig = &tls.Config{InsecureSkipVerify: cfg.Auth.LDAP.SkipTLSVerify}
+		}
+
+		authServiceConfig.LDAPConfig = ldapConfig
+	}
+
+	authService := auth.NewService(authServiceConfig, log.Logger)
+	authHandler := httpHandlers.NewAuthHandler(authService, log, cfg.Auth.Session)
 
 	// Initialize notice services
 	noticeRepo := repository.NewNoticeRepository(dbConn.DB, log)
@@ -96,6 +130,8 @@ func initializeApplication(cfg *config.Config, log *logger.Logger) (*Application
 	app := &Application{
 		NoticeHandler: noticeH,
 		AuthHandler:   authHandler,
+		AuthService:   authService,
+		SessionConfig: cfg.Auth.Session,
 	}
 
 	cleanup := func() {
@@ -115,6 +151,7 @@ func setupServer(app *Application, cfg *config.Config, log *logger.Logger) *http
 	srv := handler.New(generated.NewExecutableSchema(generated.Config{
 		Resolvers: &graph.Resolver{
 			NoticeHandler: app.NoticeHandler,
+			AuthService:   app.AuthService,
 		},
 	}))
 
@@ -130,20 +167,20 @@ func setupServer(app *Application, cfg *config.Config, log *logger.Logger) *http
 	})
 
 	mux := http.NewServeMux()
-	
+
 	// Authentication endpoints (must be registered before catch-all routes)
 	mux.HandleFunc("/auth/api/login", app.AuthHandler.Login)
 	mux.HandleFunc("/auth/api/logout", app.AuthHandler.Logout)
 	mux.HandleFunc("/auth/api/user", app.AuthHandler.GetUser)
 	mux.HandleFunc("/auth/api/validate", app.AuthHandler.ValidateSession)
-	
+
 	// Health check
 	mux.HandleFunc("/health", healthCheckHandler(log))
-	
+
 	// GraphQL endpoints
 	mux.Handle("/playground", playground.Handler("GraphQL playground", "/query"))
-	mux.Handle("/query", srv)
-	
+	mux.Handle("/query", withGraphAuthContext(app, log, srv))
+
 	// Redirect root to playground for development
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/" {
@@ -161,6 +198,67 @@ func setupServer(app *Application, cfg *config.Config, log *logger.Logger) *http
 	}
 
 	return server
+}
+
+func withGraphAuthContext(app *Application, log *logger.Logger, srv *handler.Server) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := auth.WithClientMetadata(r.Context(), graphClientIP(r), r.UserAgent())
+
+		if app.AuthService != nil && app.SessionConfig.CookieName != "" {
+			if cookie, err := r.Cookie(app.SessionConfig.CookieName); err == nil {
+				user, validateErr := app.AuthService.ValidateSession(ctx, cookie.Value)
+				if validateErr == nil {
+					ctx = auth.WithUser(ctx, user)
+					ctx = auth.WithSessionID(ctx, cookie.Value)
+				} else {
+					if errors.Is(validateErr, auth.ErrSessionExpired) || errors.Is(validateErr, auth.ErrSessionNotFound) {
+						clearSessionCookie(w, app.SessionConfig)
+					} else {
+						log.Debug("Graph session validation failed", "error", validateErr)
+					}
+				}
+			}
+		}
+
+		r = r.WithContext(ctx)
+		srv.ServeHTTP(w, r)
+	})
+}
+
+func graphClientIP(r *http.Request) string {
+	if forwarded := r.Header.Get("X-Forwarded-For"); forwarded != "" {
+		parts := strings.Split(forwarded, ",")
+		if len(parts) > 0 {
+			return strings.TrimSpace(parts[0])
+		}
+	}
+
+	if realIP := r.Header.Get("X-Real-IP"); realIP != "" {
+		return strings.TrimSpace(realIP)
+	}
+
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err == nil {
+		return host
+	}
+
+	return r.RemoteAddr
+}
+
+func clearSessionCookie(w http.ResponseWriter, cfg config.SessionConfig) {
+	cookie := &http.Cookie{
+		Name:     cfg.CookieName,
+		Value:    "",
+		Path:     "/",
+		MaxAge:   -1,
+		Secure:   cfg.Secure,
+		HttpOnly: cfg.HTTPOnly,
+		SameSite: http.SameSiteLaxMode,
+	}
+	if cfg.Domain != "" {
+		cookie.Domain = cfg.Domain
+	}
+	http.SetCookie(w, cookie)
 }
 
 func healthCheckHandler(log *logger.Logger) http.HandlerFunc {

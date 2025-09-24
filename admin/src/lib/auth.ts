@@ -11,6 +11,7 @@ export interface User {
 export interface LoginCredentials {
   username: string;
   password: string;
+  rememberMe?: boolean;
 }
 
 export interface AuthResponse {
@@ -33,7 +34,11 @@ class AuthService {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(credentials),
+      body: JSON.stringify({
+        username: credentials.username,
+        password: credentials.password,
+        rememberMe: credentials.rememberMe ?? false,
+      }),
       credentials: 'include', // Include cookies for session management
     });
 

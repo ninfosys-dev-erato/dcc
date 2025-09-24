@@ -1,13 +1,47 @@
-import React from 'react';
-import { useAuth } from '../hooks/useAuth';
+import { ReactNode } from 'react';
+import { AUTH_METHOD } from '../config/auth';
+import { useAuthContext } from '../context/AuthContext';
+import { useAutheliaAuthContext } from '../context/AutheliaAuthContext';
+import type { User as BackendUser } from '../lib/auth';
+import type { AutheliaUser } from '../lib/autheliaAuth';
 
 interface PermissionGateProps {
-  children: React.ReactNode;
-  fallback?: React.ReactNode;
+  children: ReactNode;
+  fallback?: ReactNode;
   requireAdmin?: boolean;
   requireGroups?: string[];
   requireAnyGroup?: string[];
 }
+
+type CombinedUser = BackendUser | AutheliaUser
+
+interface PermissionAuth {
+  user: CombinedUser | null;
+  isAdmin: boolean;
+  hasGroup: (group: string) => boolean;
+  hasAnyGroup: (groups: string[]) => boolean;
+}
+
+const usePermissionAuth: () => PermissionAuth =
+  AUTH_METHOD === 'authelia-http'
+    ? () => {
+        const ctx = useAutheliaAuthContext();
+        return {
+          user: ctx.user as CombinedUser | null,
+          isAdmin: ctx.isAdmin,
+          hasGroup: ctx.hasGroup,
+          hasAnyGroup: ctx.hasAnyGroup,
+        };
+      }
+    : () => {
+        const ctx = useAuthContext();
+        return {
+          user: ctx.user as CombinedUser | null,
+          isAdmin: ctx.isAdmin,
+          hasGroup: ctx.hasGroup,
+          hasAnyGroup: ctx.hasAnyGroup,
+        };
+      };
 
 export function PermissionGate({
   children,
@@ -16,7 +50,7 @@ export function PermissionGate({
   requireGroups = [],
   requireAnyGroup = [],
 }: PermissionGateProps) {
-  const { user, isAdmin, hasGroup, hasAnyGroup } = useAuth();
+  const { user, isAdmin, hasGroup, hasAnyGroup } = usePermissionAuth();
 
   // No user = no permission
   if (!user) {
@@ -63,7 +97,7 @@ export function withPermissions<P extends object>(
 
 // Hook for permission checking in components
 export function usePermissions() {
-  const { user, isAdmin, hasGroup, hasAnyGroup } = useAuth();
+  const { user, isAdmin, hasGroup, hasAnyGroup } = usePermissionAuth();
 
   return {
     user,

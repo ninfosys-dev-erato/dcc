@@ -17,10 +17,19 @@ import { NewNotice, UpdateNotice, NoticeCategory, NoticePriority } from '../lib/
 
 interface NoticeFormProps {
   initialData?: Partial<UpdateNotice>
-  onSubmit: (data: any) => Promise<void>
+  onSubmit: (data: NewNotice | UpdateNotice) => Promise<void>
   onCancel?: () => void
   isLoading?: boolean
   isEditing?: boolean
+}
+
+type NoticeFormState = {
+  title: string
+  content: string
+  category: NoticeCategory
+  priority: NoticePriority
+  publishedBy: string
+  attachments: string[]
 }
 
 export const NoticeForm: React.FC<NoticeFormProps> = ({
@@ -30,7 +39,7 @@ export const NoticeForm: React.FC<NoticeFormProps> = ({
   isLoading = false,
   isEditing = false
 }) => {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<NoticeFormState>({
     title: initialData?.title || '',
     content: initialData?.content || '',
     category: initialData?.category || NoticeCategory.GENERAL,
@@ -73,12 +82,27 @@ export const NoticeForm: React.FC<NoticeFormProps> = ({
     }
 
     if (isEditing && initialData?.id) {
-      await onSubmit({
+      const { title, content, category, priority, attachments } = formData
+      const updatePayload: UpdateNotice = {
         id: initialData.id,
-        ...formData
-      } as UpdateNotice)
+        title,
+        content,
+        category,
+        priority,
+        attachments,
+      }
+      await onSubmit(updatePayload)
     } else {
-      await onSubmit(formData as NewNotice)
+      const { title, content, category, priority, publishedBy, attachments } = formData
+      const createPayload: NewNotice = {
+        title,
+        content,
+        category,
+        priority,
+        publishedBy,
+        attachments,
+      }
+      await onSubmit(createPayload)
     }
   }
 

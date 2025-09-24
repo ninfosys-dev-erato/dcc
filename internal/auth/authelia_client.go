@@ -50,7 +50,7 @@ func NewAutheliaClient(baseURL string) *AutheliaClient {
 }
 
 // Login authenticates a user using Authelia's first factor API
-func (c *AutheliaClient) Login(ctx context.Context, username, password string) (*LoginResponse, error) {
+func (c *AutheliaClient) Login(ctx context.Context, username, password string) (*LoginResponse, []*http.Cookie, error) {
 	loginReq := LoginRequest{
 		Username: username,
 		Password: password,
@@ -58,12 +58,12 @@ func (c *AutheliaClient) Login(ctx context.Context, username, password string) (
 
 	jsonData, err := json.Marshal(loginReq)
 	if err != nil {
-		return nil, fmt.Errorf("failed to marshal login request: %w", err)
+		return nil, nil, fmt.Errorf("failed to marshal login request: %w", err)
 	}
 
 	req, err := http.NewRequestWithContext(ctx, "POST", c.baseURL+"/api/firstfactor", bytes.NewBuffer(jsonData))
 	if err != nil {
-		return nil, fmt.Errorf("failed to create request: %w", err)
+		return nil, nil, fmt.Errorf("failed to create request: %w", err)
 	}
 
 	req.Header.Set("Content-Type", "application/json")
@@ -71,20 +71,20 @@ func (c *AutheliaClient) Login(ctx context.Context, username, password string) (
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("login request failed: %w", err)
+		return nil, nil, fmt.Errorf("login request failed: %w", err)
 	}
 	defer resp.Body.Close()
 
 	var loginResp LoginResponse
 	if err := json.NewDecoder(resp.Body).Decode(&loginResp); err != nil {
-		return nil, fmt.Errorf("failed to decode response: %w", err)
+		return nil, nil, fmt.Errorf("failed to decode response: %w", err)
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("login failed with status %d: %s", resp.StatusCode, loginResp.Status)
+		return nil, nil, fmt.Errorf("login failed with status %d: %s", resp.StatusCode, loginResp.Status)
 	}
 
-	return &loginResp, nil
+	return &loginResp, resp.Cookies(), nil
 }
 
 // VerifySession verifies an existing session and returns user information
@@ -119,7 +119,6 @@ func (c *AutheliaClient) VerifySession(ctx context.Context, sessionCookie string
 
 	return &verifyResp.User, nil
 }
-
 
 // Logout ends the user session
 func (c *AutheliaClient) Logout(ctx context.Context, sessionCookie string) error {

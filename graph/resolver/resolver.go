@@ -1,6 +1,7 @@
 package graph
 
 import (
+	"git.ninjainfosys.com/dcc/internal/auth"
 	"git.ninjainfosys.com/dcc/internal/modules/notice"
 )
 
@@ -10,4 +11,5 @@ import (
 
 type Resolver struct {
 	NoticeHandler notice.Handler
+	AuthService   *auth.Service
 }

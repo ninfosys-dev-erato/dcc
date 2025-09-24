@@ -51,7 +51,14 @@ export const AdminNoticesList: React.FC = () => {
   const notices = noticesData?.notices || []
   const totalItems = 100 // This should come from the backend
 
-  const handleCreate = async (data: NewNotice) => {
+  const isNewNotice = (notice: NewNotice | UpdateNotice): notice is NewNotice => 'publishedBy' in notice
+  const isUpdateNotice = (notice: NewNotice | UpdateNotice): notice is UpdateNotice => 'id' in notice
+
+  const handleCreate = async (data: NewNotice | UpdateNotice) => {
+    if (!isNewNotice(data)) {
+      console.error('Invalid create payload received')
+      return
+    }
     try {
       await createMutation.mutateAsync(data)
       setIsCreateModalOpen(false)
@@ -60,7 +67,11 @@ export const AdminNoticesList: React.FC = () => {
     }
   }
 
-  const handleUpdate = async (data: UpdateNotice) => {
+  const handleUpdate = async (data: NewNotice | UpdateNotice) => {
+    if (!isUpdateNotice(data)) {
+      console.error('Invalid update payload received')
+      return
+    }
     try {
       await updateMutation.mutateAsync(data)
       setIsEditModalOpen(false)

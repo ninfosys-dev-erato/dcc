@@ -5,7 +5,7 @@ export interface UseAuthReturn {
   user: User | null;
   loading: boolean;
   error: string | null;
-  login: (username: string, password: string) => Promise<void>;
+  login: (username: string, password: string, remember?: boolean) => Promise<void>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
   isAdmin: boolean;
@@ -20,12 +20,12 @@ export function useAuth(): UseAuthReturn {
 
   const clearError = () => setError(null);
 
-  const login = useCallback(async (username: string, password: string) => {
+  const login = useCallback(async (username: string, password: string, remember = false) => {
     setLoading(true);
     clearError();
 
     try {
-      const credentials: LoginCredentials = { username, password };
+      const credentials: LoginCredentials = { username, password, rememberMe: remember };
       const authResponse = await authService.login(credentials);
       setUser(authResponse.user);
     } catch (err) {
@@ -93,4 +93,3 @@ export function useAuth(): UseAuthReturn {
     hasAnyGroup,
   };
 }
-

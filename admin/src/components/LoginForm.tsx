@@ -9,11 +9,12 @@ import {
   Heading,
   InlineNotification,
   Loading,
+  Checkbox,
 } from '@carbon/react';
 import { Login } from '@carbon/icons-react';
 
 interface LoginFormProps {
-  onLogin: (username: string, password: string) => Promise<void>;
+  onLogin: (username: string, password: string, remember?: boolean) => Promise<void>;
   loading?: boolean;
   error?: string;
 }
@@ -21,6 +22,7 @@ interface LoginFormProps {
 export function LoginForm({ onLogin, loading = false, error }: LoginFormProps) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{
     username?: string;
     password?: string;
@@ -49,7 +51,7 @@ export function LoginForm({ onLogin, loading = false, error }: LoginFormProps) {
     }
 
     try {
-      await onLogin(username, password);
+      await onLogin(username, password, rememberMe);
     } catch (error) {
       // Error handling is done in parent component
     }
@@ -116,6 +118,14 @@ export function LoginForm({ onLogin, loading = false, error }: LoginFormProps) {
                   'Sign in'
                 )}
               </Button>
+
+              <Checkbox
+                id="remember-me"
+                labelText="Keep me signed in on this device"
+                checked={rememberMe}
+                onChange={(_, { checked }) => setRememberMe(checked)}
+                disabled={loading}
+              />
             </Stack>
           </Form>
 

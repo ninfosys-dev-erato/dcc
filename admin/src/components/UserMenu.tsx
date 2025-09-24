@@ -4,12 +4,13 @@ import {
   OverflowMenuItem,
   Modal,
   ModalBody,
+  Tag,
 } from '@carbon/react';
 import { UserAvatar } from '@carbon/icons-react';
-import { useAuth } from '../hooks/useAuth';
+import { useAuthContext } from '../context/AuthContext';
 
 export function UserMenu() {
-  const { user, logout } = useAuth();
+  const { user, logout, isAdmin } = useAuthContext();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   if (!user) return null;
@@ -30,6 +31,9 @@ export function UserMenu() {
         <div className="text-right">
           <p className="text-sm font-medium text-text-primary">{user.name || user.username}</p>
           <p className="text-xs text-text-secondary">{user.email}</p>
+          <Tag type={isAdmin ? 'green' : 'cool-gray'} size="sm">
+            {isAdmin ? 'Admin' : 'User'}
+          </Tag>
         </div>
         
         <OverflowMenu

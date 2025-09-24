@@ -4,13 +4,14 @@ import {
   OverflowMenuItem,
   Modal,
   ModalBody,
+  Tag,
 } from '@carbon/react';
 import { UserAvatar } from '@carbon/icons-react';
-import { useAutheliaAuth } from '../hooks/useAutheliaAuth';
+import { useAutheliaAuthContext } from '../context/AutheliaAuthContext';
 import { autheliaAuthService } from '../lib/autheliaAuth';
 
 export function AutheliaUserMenu() {
-  const { user, logout } = useAutheliaAuth();
+  const { user, logout, isAdmin } = useAutheliaAuthContext();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   if (!user) return null;
@@ -34,6 +35,9 @@ export function AutheliaUserMenu() {
         <div className="text-right">
           <p className="text-sm font-medium text-text-primary">{displayName}</p>
           <p className="text-xs text-text-secondary">{email}</p>
+          <Tag type={isAdmin ? 'green' : 'cool-gray'} size="sm">
+            {isAdmin ? 'Admin' : 'User'}
+          </Tag>
         </div>
         
         <OverflowMenu

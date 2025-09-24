@@ -17,13 +17,17 @@ import './index.css'
 // Import the generated route tree
 import { routeTree } from './routeTree.gen'
 
+const isStatusError = (error: unknown): error is { status: number } =>
+  typeof error === 'object' && error !== null && 'status' in error &&
+  typeof (error as { status: unknown }).status === 'number'
+
 // Create a new query client instance
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: (failureCount, error) => {
         // Don't retry on auth errors
-        if (error && (error as any).status === 401) {
+        if (isStatusError(error) && error.status === 401) {
           return false;
         }
         return failureCount < 3;

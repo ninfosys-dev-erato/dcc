@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Loading } from '@carbon/react';
 import { LoginForm } from './LoginForm';
-import { useAuth } from '../hooks/useAuth';
+import { useAuthContext } from '../context/AuthContext';
 
 interface AuthGuardProps {
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 export function AuthGuard({ children }: AuthGuardProps) {
-  const { user, login, loading, error, checkAuth } = useAuth();
+  const { user, login, loading, error, checkAuth } = useAuthContext();
   const [initializing, setInitializing] = useState(true);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
     initAuth();
   }, [checkAuth]);
 
-  if (initializing || loading) {
+  if (initializing) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loading description="Loading..." />
@@ -43,9 +43,5 @@ export function AuthGuard({ children }: AuthGuardProps) {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {children}
-    </div>
-  );
+  return <>{children}</>;
 }

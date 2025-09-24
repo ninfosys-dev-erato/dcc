@@ -7,7 +7,7 @@ export type AuthMethod = 'custom' | 'authelia-http' | 'authelia-proxy';
 // - 'custom': Use your custom backend auth (/auth/api)
 // - 'authelia-http': Use Authelia HTTP API directly (/authelia/api)  
 // - 'authelia-proxy': Use Authelia proxy auth (requires Traefik middleware)
-export const AUTH_METHOD: AuthMethod = 'authelia-http';
+export const AUTH_METHOD: AuthMethod = 'custom';
 
 export const authConfig = {
   method: AUTH_METHOD,
