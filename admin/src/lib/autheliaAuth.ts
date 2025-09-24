@@ -119,42 +119,6 @@ class AutheliaService {
     }
   }
 
-  async getUserInfo(): Promise<AutheliaUser | null> {
-    try {
-      const response = await fetch(`${this.baseURL}/user`, {
-        method: 'GET',
-        headers: {
-          'Accept': 'application/json',
-        },
-        credentials: 'include',
-      });
-
-      console.log('User info response status:', response.status);
-
-      if (!response.ok) {
-        if (response.status === 401 || response.status === 403) {
-          console.log('Not authenticated for user info');
-          return null;
-        }
-        const errorText = await response.text();
-        console.error('Get user info failed:', response.status, errorText);
-        throw new Error(`Get user info failed with status ${response.status}`);
-      }
-
-      const result = await response.json();
-      console.log('User info response data:', result);
-      
-      // Authelia /user endpoint returns user data directly
-      if (result && result.username) {
-        return result as AutheliaUser;
-      }
-      
-      return null;
-    } catch (error) {
-      console.warn('Get user info failed:', error);
-      return null;
-    }
-  }
 
   // Helper methods
   isAdmin(user: AutheliaUser): boolean {

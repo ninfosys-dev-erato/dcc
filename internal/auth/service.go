@@ -85,24 +85,9 @@ func (s *Service) ValidateSession(ctx context.Context, sessionCookie string) (*U
 	return user, nil
 }
 
-// GetUserInfo retrieves user information for an authenticated session
+// GetUserInfo retrieves user information for an authenticated session (alias for ValidateSession)
 func (s *Service) GetUserInfo(ctx context.Context, sessionCookie string) (*User, error) {
-	userInfo, err := s.autheliaClient.GetUserInfo(ctx, sessionCookie)
-	if err != nil {
-		return nil, ErrUserNotFound
-	}
-
-	user := &User{
-		ID:       userInfo.Username,
-		Username: userInfo.Username,
-		Email:    userInfo.Email,
-		Name:     userInfo.Name,
-		Groups:   userInfo.Groups,
-		IsAdmin:  s.autheliaClient.IsAdmin(userInfo),
-		LoginAt:  time.Now(),
-	}
-
-	return user, nil
+	return s.ValidateSession(ctx, sessionCookie)
 }
 
 // Logout ends a user session

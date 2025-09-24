@@ -120,33 +120,6 @@ func (c *AutheliaClient) VerifySession(ctx context.Context, sessionCookie string
 	return &verifyResp.User, nil
 }
 
-// GetUserInfo gets user information for an authenticated session
-func (c *AutheliaClient) GetUserInfo(ctx context.Context, sessionCookie string) (*UserInfo, error) {
-	req, err := http.NewRequestWithContext(ctx, "GET", c.baseURL+"/api/user", nil)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create request: %w", err)
-	}
-
-	req.Header.Set("Cookie", sessionCookie)
-	req.Header.Set("Accept", "application/json")
-
-	resp, err := c.httpClient.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("user info request failed: %w", err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("get user info failed with status %d", resp.StatusCode)
-	}
-
-	var userInfo UserInfo
-	if err := json.NewDecoder(resp.Body).Decode(&userInfo); err != nil {
-		return nil, fmt.Errorf("failed to decode response: %w", err)
-	}
-
-	return &userInfo, nil
-}
 
 // Logout ends the user session
 func (c *AutheliaClient) Logout(ctx context.Context, sessionCookie string) error {

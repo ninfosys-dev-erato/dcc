@@ -32,12 +32,8 @@ export function useAutheliaAuth(): UseAutheliaAuthReturn {
       if (response.status === 'OK') {
         console.log('Login successful, getting user info...');
         
-        // Try verify first, then getUserInfo as fallback
-        let userInfo = await autheliaAuthService.verifySession();
-        if (!userInfo) {
-          console.log('Verify failed, trying getUserInfo...');
-          userInfo = await autheliaAuthService.getUserInfo();
-        }
+        // Get user info using verify session
+        const userInfo = await autheliaAuthService.verifySession();
         
         if (userInfo) {
           console.log('User info retrieved:', userInfo);
@@ -83,14 +79,8 @@ export function useAutheliaAuth(): UseAutheliaAuthReturn {
     clearError();
 
     try {
-      // Try to verify session first
-      let currentUser = await autheliaAuthService.verifySession();
-      
-      // If verify doesn't work, try getUserInfo
-      if (!currentUser) {
-        currentUser = await autheliaAuthService.getUserInfo();
-      }
-      
+      // Verify session to get current user
+      const currentUser = await autheliaAuthService.verifySession();
       setUser(currentUser);
     } catch (err) {
       setUser(null);
